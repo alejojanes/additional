@@ -25,7 +25,7 @@ public class AdditionalRepositoryCustomImpl implements AdditionalRepositoryCusto
     public List<Additional> findAdditional(String prefijo, String numinvoice) {
         String query = env.getProperty("findAdditional.sql");
         Query nativeQuery = em.createNativeQuery(query, Additional.class);
-        nativeQuery.setParameter("prefijo", prefijo);
+        nativeQuery.setParameter("docinvoice", prefijo);
         nativeQuery.setParameter("numfactura", numinvoice);
         return nativeQuery.getResultList();
     }

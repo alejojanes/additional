@@ -15,9 +15,9 @@ public class AdditionalController {
     @Autowired
     private AdditionalService additionalService;
 
-    @GetMapping(value = "/get/{prefijo}/{invoice}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> getAdditional(@PathVariable("prefijo") String prefijo, @PathVariable("invoice") String numinvoice){
-        return new ResponseEntity<>(additionalService.findAdditional(prefijo,numinvoice), HttpStatus.ACCEPTED);
+    @GetMapping(value = "/get/{pre}/{invoice}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> getAdditional(@PathVariable("pre") String pre, @PathVariable("invoice") String numinvoice){
+        return new ResponseEntity<>(additionalService.findAdditional(pre,numinvoice), HttpStatus.ACCEPTED);
     }
 
 }
