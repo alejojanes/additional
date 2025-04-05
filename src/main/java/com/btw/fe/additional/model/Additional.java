@@ -2,14 +2,13 @@ package com.btw.fe.additional.model;
 
 import javax.persistence.Entity;
 import javax.persistence.Id;
+import java.time.LocalDateTime;
 
 @Entity
 public class Additional {
 
     @Id
     private Long rownumber;
-    private String company;
-    private String invoicenum;
     private String patientfamilyname1;
     private String patientfamilyname2;
     private String patientfirstname;
@@ -28,8 +27,10 @@ public class Additional {
     private String contractnumber;
     private String policynumber;
     private String sharedpaymentamt;
-    private String copaymentamt;
-    private String moderatingfeeamt;
+    private String copayment;
+    private String moderatingfee;
+    private LocalDateTime startperiodadate;
+    private LocalDateTime endperdioddate;
 
     public Long getRownumber() {
         return rownumber;
@@ -37,22 +38,6 @@ public class Additional {
 
     public void setRownumber(Long rownumber) {
         this.rownumber = rownumber;
-    }
-
-    public String getCompany() {
-        return company;
-    }
-
-    public void setCompany(String company) {
-        this.company = company;
-    }
-
-    public String getInvoicenum() {
-        return invoicenum;
-    }
-
-    public void setInvoicenum(String invoicenum) {
-        this.invoicenum = invoicenum;
     }
 
     public String getPatientfamilyname1() {
@@ -199,19 +184,35 @@ public class Additional {
         this.sharedpaymentamt = sharedpaymentamt;
     }
 
-    public String getCopaymentamt() {
-        return copaymentamt;
+    public String getCopayment() {
+        return copayment;
     }
 
-    public void setCopaymentamt(String copaymentamt) {
-        this.copaymentamt = copaymentamt;
+    public void setCopayment(String copayment) {
+        this.copayment = copayment;
     }
 
-    public String getModeratingfeeamt() {
-        return moderatingfeeamt;
+    public String getModeratingfee() {
+        return moderatingfee;
     }
 
-    public void setModeratingfeeamt(String moderatingfeeamt) {
-        this.moderatingfeeamt = moderatingfeeamt;
+    public void setModeratingfee(String moderatingfee) {
+        this.moderatingfee = moderatingfee;
+    }
+
+    public LocalDateTime getStartperiodadate() {
+        return startperiodadate;
+    }
+
+    public void setStartperiodadate(LocalDateTime startperiodadate) {
+        this.startperiodadate = startperiodadate;
+    }
+
+    public LocalDateTime getEndperdioddate() {
+        return endperdioddate;
+    }
+
+    public void setEndperdioddate(LocalDateTime endperdioddate) {
+        this.endperdioddate = endperdioddate;
     }
 }

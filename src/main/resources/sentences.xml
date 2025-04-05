@@ -6,10 +6,21 @@
   <entry key="findAdditional.sql">
     <![CDATA[
       SELECT ROW_NUMBER() OVER(ORDER BY f.codigo_factura) AS rownumber,
-  -- a.appointment_code, io.internal_order_code ,
-'800250192' as Company , concat(f.prefijo, '', f.codigo_factura)as InvoiceNum  ,  pd.first_last_name  as PatientFamilyName1, pd.second_last_name as PatientFamilyName2, pd.first_name as PatientFirstName, pd.second_name as PatientFirstName2,
- pd."document" as IdPatient, pd.id_document_type as TipoDocPatient, pd.address as PAtientAddress, m.municipality_name as PatientCity, m.municipality_code as PatientCityNum,
- 'COLOMBIA' as IdPatientCountry,  '170' as IdPatientCountryCode, 'COLOMBIA' as PatientCountry,  '170' as PatientCountryCode,
+-- a.appointment_code ,
+-- io.internal_order_code ,
+    pd.first_last_name  AS PatientFamilyName1,
+    pd.second_last_name AS PatientFamilyName2,
+    pd.first_name AS PatientFirstName,
+    pd.second_name AS PatientFirstName2,
+    pd."document" AS IdPatient,
+    pd.id_document_type AS TipoDocPatient,
+    pd.address AS PAtientAddress,
+    m.municipality_name AS PatientCity,
+    m.municipality_code AS PatientCityNum,
+    'COLOMBIA' AS IdPatientCountry,
+    '170' AS IdPatientCountryCode,
+    'COLOMBIA' AS PatientCountry,
+    '170' AS PatientCountryCode,
     CASE
         WHEN f.id_headquarter_f = '63fc1176-a2ba-46ba-88f3-900726360961' THEN '050010119810' -- SEDE E LA MUJER
         WHEN f.id_headquarter_f = '5c7e7bc9-c533-4f39-859d-cf863c335346' THEN '050010119807' -- SAN DIEGO
@@ -17,20 +28,22 @@
         WHEN f.id_headquarter_f = '689669e7-3aa6-4888-bc7b-9324eac31e55' THEN '056150119809' -- POLICIA
         WHEN f.id_headquarter_f = '8b5f6798-c1a7-4fb7-b714-157f59a3d30d' THEN '050010119805' -- POBLADO
         WHEN f.id_headquarter_f = 'b527f3d0-c170-460a-b15b-4e7a4bfb3a52' THEN '050010119808' -- VICTORIANA
-    END AS ServiceProviderCode,
+      END AS ServiceProviderCode,
     '04' AS PatientPaymentMode,
     '02' AS PatientCoverage,
     c.num_contrato AS ContractNumber,
     c.poliza_soat AS PolicyNumber,
     NULL AS SharedPaymentAmt,
-    MAX(CASE
+    COALESCE(MAX(CASE
         WHEN io.tipo_aporte = 'copago' THEN io.copago
         ELSE NULL
-    END) AS CoPaymentAmt, -- Value of copago when tipo_aporte is 'copago'
-    MAX(CASE
+    END), 0) AS Copayment, -- If NULL, default to 0
+    COALESCE(MAX(CASE
         WHEN io.tipo_aporte = 'cuota_moderadora' THEN io.copago
         ELSE NULL
-    END) AS ModeratingFeeAmt -- Value of copago when tipo_aporte is 'cuota_moderadora'
+    END), 0) AS moderatingfee, -- If NULL, default to 0
+    MIN(a.current) AS startperiodadate,
+    MAX(a.current) OVER () AS endperdioddate
 FROM
     appointment a
 INNER JOIN internal_order io ON io.internal_order_code = a.internal_order_code
@@ -38,13 +51,13 @@ INNER JOIN facturas_ordenes fo ON fo.id_orden = io.internal_order_code
 INNER JOIN facturas f ON f.id_factura = fo.id_factura
 INNER JOIN headquarter h ON h.id_headquarter = f.id_headquarter_f
 INNER JOIN contratos c ON c.id_contratos = f.id_contrato
-inner join patient p on p.id_patient = a.id_patient
-inner join person_data pd on pd.id_person = p.id_person
-inner join municipality m on m.municipality_code = p.municipality_code
+INNER JOIN patient p ON p.id_patient = a.id_patient
+INNER JOIN person_data pd ON pd.id_person = p.id_person
+INNER JOIN municipality m ON m.municipality_code = p.municipality_code
 WHERE f.prefijo = :docinvoice AND f.codigo_factura = :numfactura
-GROUP BY  a.appointment_code, f.id_headquarter_f, c.num_contrato,  c.poliza_soat,   io.internal_order_code,
- pd.first_last_name , pd.second_last_name, pd.first_name , pd.second_name, IdPatient, pd.id_document_type,  pd.address, m.municipality_name, m.municipality_code,f.prefijo ,
-IdPatientCountry, IdPatientCountryCode, PatientCountry,  PatientCountryCode, f.codigo_factura
+GROUP BY  a.appointment_code, f.id_headquarter_f, c.num_contrato, c.poliza_soat, io.internal_order_code, pd.first_last_name,
+    pd.second_last_name, pd.first_name, pd.second_name, IdPatient, pd.id_document_type,  pd.address,  m.municipality_name, m.municipality_code, f.codigo_factura,
+    IdPatientCountry, IdPatientCountryCode, PatientCountry, PatientCountryCode
     ]]>
   </entry>
 
