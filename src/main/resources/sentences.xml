@@ -23,11 +23,14 @@
     '170' AS PatientCountryCode,
     CASE
         WHEN f.id_headquarter_f = '63fc1176-a2ba-46ba-88f3-900726360961' THEN '050010119810' -- SEDE E LA MUJER
-        WHEN f.id_headquarter_f = '5c7e7bc9-c533-4f39-859d-cf863c335346' THEN '050010119807' -- SAN DIEGO
-        WHEN f.id_headquarter_f = '030c6fa6-b78e-476f-aba4-28033422f49b' THEN '056150119809' -- RIONEGRO
-        WHEN f.id_headquarter_f = '689669e7-3aa6-4888-bc7b-9324eac31e55' THEN '056150119809' -- POLICIA
-        WHEN f.id_headquarter_f = '8b5f6798-c1a7-4fb7-b714-157f59a3d30d' THEN '050010119805' -- POBLADO
-        WHEN f.id_headquarter_f = 'b527f3d0-c170-460a-b15b-4e7a4bfb3a52' THEN '050010119808' -- VICTORIANA
+        WHEN f.id_headquarter_f = '5c7e7bc9-c533-4f39-859d-cf863c335346' THEN '050010119807' -- SEDESAN DIEGO
+        WHEN f.id_headquarter_f = '030c6fa6-b78e-476f-aba4-28033422f49b' THEN '056150119809' -- SEDE RIONEGRO
+        WHEN f.id_headquarter_f = '689669e7-3aa6-4888-bc7b-9324eac31e55' THEN '056150119809' -- SEDE POLICIA
+        WHEN f.id_headquarter_f = '8b5f6798-c1a7-4fb7-b714-157f59a3d30d' THEN '050010119805' -- SEDE POBLADO
+        WHEN f.id_headquarter_f = 'b527f3d0-c170-460a-b15b-4e7a4bfb3a52' THEN '050010119808' -- SEDE VICTORIANA
+        when f.id_headquarter_f = 'ebcb4bc7-b5ad-4407-9435-80e7ede9af0e' THEN '050010119805' -- SEDE CLÍNICA DEL NORTE -- NUEVA SEDE
+        when f.id_headquarter_f = 'd3acc378-2a2e-4adb-8c19-db76d667042b' THEN '050010119805' -- SEDE IPS Universitaria León XIII -- NUEVA SEDE
+        when f.id_headquarter_f = '36626a2b-3e50-4a7e-ae7e-d9e609d6abc3' THEN '050010119805' -- SEDE IPS Universitaria León XIII Sede Ambulatoria -- NUEVA SEDE
       END AS ServiceProviderCode,
     '04' AS PatientPaymentMode,
     '02' AS PatientCoverage,
