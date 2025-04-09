@@ -29,8 +29,8 @@ public class Additional {
     private String sharedpaymentamt;
     private String copayment;
     private String moderatingfee;
-    private LocalDateTime startperiodadate;
-    private LocalDateTime endperdioddate;
+    private LocalDateTime startperioddate;
+    private LocalDateTime endperioddate;
 
     public Long getRownumber() {
         return rownumber;
@@ -200,19 +200,19 @@ public class Additional {
         this.moderatingfee = moderatingfee;
     }
 
-    public LocalDateTime getStartperiodadate() {
-        return startperiodadate;
+    public LocalDateTime getStartperioddate() {
+        return startperioddate;
     }
 
-    public void setStartperiodadate(LocalDateTime startperiodadate) {
-        this.startperiodadate = startperiodadate;
+    public void setStartperioddate(LocalDateTime startperioddate) {
+        this.startperioddate = startperioddate;
     }
 
-    public LocalDateTime getEndperdioddate() {
-        return endperdioddate;
+    public LocalDateTime getEndperioddate() {
+        return endperioddate;
     }
 
-    public void setEndperdioddate(LocalDateTime endperdioddate) {
-        this.endperdioddate = endperdioddate;
+    public void setEndperioddate(LocalDateTime endperioddate) {
+        this.endperioddate = endperioddate;
     }
 }
