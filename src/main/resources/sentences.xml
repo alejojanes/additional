@@ -42,6 +42,16 @@
     COALESCE(MAX(CASE WHEN io.tipo_aporte = 'copago' THEN io.copago ELSE NULL END), 0) AS Copayment,
     -- Aggregate moderation fee
     COALESCE(MAX(CASE WHEN io.tipo_aporte = 'cuota_moderadora' THEN io.copago ELSE NULL END), 0) AS moderatingfee,
+    case
+   when io.tipo_aporte = 'copago' then '01'
+   when io.tipo_aporte = 'cuota_moderadora' then '02'
+   when io.tipo_aporte is NULL then '05'
+    end as CollectionConceptId,
+    case
+   when io.tipo_aporte = 'copago' then 'COPAGO'
+   when io.tipo_aporte = 'cuota_moderadora' then 'CUOTA MODERADORA'
+   when io.tipo_aporte is NULL then 'NO APLICA'
+    end as prepaidpaymentid_c,
     -- Aggregate period dates
     (select min(a.current)
 	FROM facturas f
@@ -78,7 +88,8 @@ GROUP BY
     m.municipality_code,
     f.id_headquarter_f,
     c.num_contrato,
-    c.poliza_soat
+    c.poliza_soat,
+    io.tipo_aporte
     ]]>
   </entry>
 

@@ -29,6 +29,8 @@ public class Additional {
     private String sharedpaymentamt;
     private String copayment;
     private String moderatingfee;
+    private String collectionconceptid;
+    private String prepaidpaymentid_c;
     private LocalDateTime startperioddate;
     private LocalDateTime endperioddate;
 
@@ -198,6 +200,22 @@ public class Additional {
 
     public void setModeratingfee(String moderatingfee) {
         this.moderatingfee = moderatingfee;
+    }
+
+    public String getCollectionconceptid() {
+        return collectionconceptid;
+    }
+
+    public void setCollectionconceptid(String collectionconceptid) {
+        this.collectionconceptid = collectionconceptid;
+    }
+
+    public String getPrepaidpaymentid_c() {
+        return prepaidpaymentid_c;
+    }
+
+    public void setPrepaidpaymentid_c(String prepaidpaymentid_c) {
+        this.prepaidpaymentid_c = prepaidpaymentid_c;
     }
 
     public LocalDateTime getStartperioddate() {
