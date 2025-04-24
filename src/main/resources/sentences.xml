@@ -23,15 +23,15 @@
     'COLOMBIA' AS PatientCountry,
     '170' AS PatientCountryCode,
     CASE f.id_headquarter_f
-        WHEN '63fc1176-a2ba-46ba-88f3-900726360961' THEN '050010119810'
-        WHEN '5c7e7bc9-c533-4f39-859d-cf863c335346' THEN '050010119807'
-        WHEN '030c6fa6-b78e-476f-aba4-28033422f49b' THEN '056150119809'
-        WHEN '689669e7-3aa6-4888-bc7b-9324eac31e55' THEN '056150119809'
-        WHEN '8b5f6798-c1a7-4fb7-b714-157f59a3d30d' THEN '050010119805'
-        WHEN 'b527f3d0-c170-460a-b15b-4e7a4bfb3a52' THEN '050010119808'
-        WHEN 'ebcb4bc7-b5ad-4407-9435-80e7ede9af0e' THEN '050010119805'
-        WHEN 'd3acc378-2a2e-4adb-8c19-db76d667042b' THEN '050010119805'
-        WHEN '36626a2b-3e50-4a7e-ae7e-d9e609d6abc3' THEN '050010119805'
+        WHEN '63fc1176-a2ba-46ba-88f3-900726360961' THEN '0500101198'
+        WHEN '5c7e7bc9-c533-4f39-859d-cf863c335346' THEN '0500101198'
+        WHEN '030c6fa6-b78e-476f-aba4-28033422f49b' THEN '0561501198'
+        WHEN '689669e7-3aa6-4888-bc7b-9324eac31e55' THEN '0561501198'
+        WHEN '8b5f6798-c1a7-4fb7-b714-157f59a3d30d' THEN '0500101198'
+        WHEN 'b527f3d0-c170-460a-b15b-4e7a4bfb3a52' THEN '0500101198'
+        WHEN 'ebcb4bc7-b5ad-4407-9435-80e7ede9af0e' THEN '0500101198'
+        WHEN 'd3acc378-2a2e-4adb-8c19-db76d667042b' THEN '0500101198'
+        WHEN '36626a2b-3e50-4a7e-ae7e-d9e609d6abc3' THEN '0500101198'
     END AS ServiceProviderCode,
     '04' AS PatientPaymentMode,
     '02' AS PatientCoverage,
@@ -42,10 +42,12 @@
     COALESCE(MAX(CASE WHEN io.tipo_aporte = 'copago' THEN io.copago ELSE NULL END), 0) AS Copayment,
     -- Aggregate moderation fee
     COALESCE(MAX(CASE WHEN io.tipo_aporte = 'cuota_moderadora' THEN io.copago ELSE NULL END), 0) AS moderatingfee,
-    case
-   when io.tipo_aporte = 'copago' then '01'
-   when io.tipo_aporte = 'cuota_moderadora' then '02'
-   when io.tipo_aporte is NULL then '05'
+    CASE
+    WHEN io.tipo_aporte = 'cuota_moderadora' AND io.copago = 0 THEN '05'
+    WHEN io.tipo_aporte = 'copago' AND io.copago = 0 THEN '05'
+    WHEN io.tipo_aporte = 'cuota_moderadora' THEN '02'
+    WHEN io.tipo_aporte = 'copago' THEN '01'
+    WHEN io.tipo_aporte IS NULL OR io.copago = 0 THEN '05'
     end as CollectionConceptId,
     case
    when io.tipo_aporte = 'copago' then 'COPAGO'
@@ -89,7 +91,8 @@ GROUP BY
     f.id_headquarter_f,
     c.num_contrato,
     c.poliza_soat,
-    io.tipo_aporte
+    io.tipo_aporte,
+    io.copago
     ]]>
   </entry>
 
