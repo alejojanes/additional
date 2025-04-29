@@ -5,8 +5,8 @@
 
   <entry key="findAdditional.sql">
     <![CDATA[
-      SELECT
-    ROW_NUMBER() OVER(ORDER BY f.codigo_factura) AS rownumber,
+       SELECT
+   ROW_NUMBER() OVER(ORDER BY f.codigo_factura) AS rownumber,
     f.prefijo,
     f.codigo_factura,
     pd.first_last_name AS PatientFamilyName1,
@@ -38,29 +38,46 @@
     c.num_contrato AS ContractNumber,
     c.poliza_soat AS PolicyNumber,
     NULL AS SharedPaymentAmt,
-    -- Aggregate copayment
-    COALESCE(MAX(CASE WHEN io.tipo_aporte = 'copago' THEN io.copago ELSE NULL END), 0) AS Copayment,
-    -- Aggregate moderation fee
-    COALESCE(MAX(CASE WHEN io.tipo_aporte = 'cuota_moderadora' THEN io.copago ELSE NULL END), 0) AS moderatingfee,
+    -- ✨ Fixed copayment with decimals preserved
     CASE
-    WHEN io.tipo_aporte = 'cuota_moderadora' AND io.copago = 0 THEN '05'
-    WHEN io.tipo_aporte = 'copago' AND io.copago = 0 THEN '05'
-    WHEN io.tipo_aporte = 'cuota_moderadora' THEN '02'
-    WHEN io.tipo_aporte = 'copago' THEN '01'
-    WHEN io.tipo_aporte IS NULL OR io.copago = 0 THEN '05'
-    end as CollectionConceptId,
-    case
-   when io.tipo_aporte = 'copago' then 'COPAGO'
-   when io.tipo_aporte = 'cuota_moderadora' then 'CUOTA MODERADORA'
-   when io.tipo_aporte is NULL then 'NO APLICA'
-    end as prepaidpaymentid_c,
+        WHEN io.tipo_aporte = 'copago' THEN io.copago
+        WHEN io.tipo_aporte IS NULL AND io.copago > 0 THEN io.copago -- (fo.datos_factura->'orden'->>'copago')::numeric
+        ELSE 0.0
+    END AS copayment,
+    -- ✨ Fixed moderatingfee with decimals preserved
+    CASE
+        WHEN io.tipo_aporte = 'cuota_moderadora' THEN io.copago -- (fo.datos_factura->'orden'->>'copago')::numeric
+        ELSE 0.0
+    END AS moderatingfee,
+    CASE
+        WHEN io.tipo_aporte = 'cuota_moderadora' AND io.copago = 0 THEN '05'
+        WHEN io.tipo_aporte = 'copago' AND io.copago = 0 THEN '05'
+        WHEN io.tipo_aporte = 'cuota_moderadora' THEN '02'
+        WHEN io.tipo_aporte = 'copago' THEN '01'
+        WHEN io.tipo_aporte IS NULL OR io.copago = 0 THEN '05'
+    END AS CollectionConceptId,
+    CASE
+        WHEN io.tipo_aporte = 'copago' THEN 'COPAGO'
+        WHEN io.tipo_aporte = 'cuota_moderadora' THEN 'CUOTA MODERADORA'
+        WHEN io.tipo_aporte IS NULL THEN 'NO APLICA'
+    END AS prepaidpaymentid_c,
     -- Aggregate period dates
-    (select min(a.current)
-	FROM facturas f
-	INNER JOIN facturas_ordenes fo ON f.id_factura = fo.id_factura
-	INNER JOIN internal_order io ON io.internal_order_code = fo.id_orden
-	INNER JOIN appointment a ON a.internal_order_code = io.internal_order_code
-	WHERE f.prefijo = :docinvoice AND f.codigo_factura = :numfactura and f.estado is true) as startperioddate,
+    (SELECT MIN(a.current)
+     FROM facturas f
+     INNER JOIN facturas_ordenes fo ON f.id_factura = fo.id_factura
+     INNER JOIN internal_order io ON io.internal_order_code = fo.id_orden
+     INNER JOIN appointment a ON a.internal_order_code = io.internal_order_code
+     WHERE f.prefijo = :docinvoice AND f.codigo_factura = :numfactura
+       AND f.estado IS TRUE
+    ) AS startperioddate,
+    (SELECT MAX(a.current)
+     FROM facturas f
+     INNER JOIN facturas_ordenes fo ON f.id_factura = fo.id_factura
+     INNER JOIN internal_order io ON io.internal_order_code = fo.id_orden
+     INNER JOIN appointment a ON a.internal_order_code = io.internal_order_code
+     WHERE f.prefijo = :docinvoice AND f.codigo_factura = :numfactura
+       AND f.estado IS TRUE
+    ) AS endperioddate,
 	(select max(a.current)
 	FROM facturas f
 	INNER JOIN facturas_ordenes fo ON f.id_factura = fo.id_factura
@@ -77,6 +94,9 @@ INNER JOIN person_data pd ON pd.id_person = p.id_person
 INNER JOIN municipality m ON m.municipality_code = p.municipality_code
 WHERE f.prefijo = :docinvoice AND f.codigo_factura = :numfactura and f.estado is true
 GROUP BY
+    io.internal_order_code,
+    io.tipo_aporte,
+    io.copago,
     f.prefijo,
     f.codigo_factura,
     pd.first_last_name,
@@ -88,11 +108,10 @@ GROUP BY
     pd.address,
     m.municipality_name,
     m.municipality_code,
-    f.id_headquarter_f,
     c.num_contrato,
     c.poliza_soat,
-    io.tipo_aporte,
-    io.copago
+    f.id_headquarter_f,
+    io.internal_order_code
     ]]>
   </entry>
 
