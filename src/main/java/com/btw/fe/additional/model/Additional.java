@@ -9,6 +9,7 @@ public class Additional {
 
     @Id
     private Long rownumber;
+    private String appointment_code;
     private String patientfamilyname1;
     private String patientfamilyname2;
     private String patientfirstname;
@@ -33,6 +34,14 @@ public class Additional {
     private String prepaidpaymentid_c;
     private LocalDateTime startperioddate;
     private LocalDateTime endperioddate;
+
+    public String getAppointment_code() {
+        return appointment_code;
+    }
+
+    public void setAppointment_code(String appointment_code) {
+        this.appointment_code = appointment_code;
+    }
 
     public Long getRownumber() {
         return rownumber;

@@ -27,6 +27,9 @@ public class AdditionalRepositoryCustomImpl implements AdditionalRepositoryCusto
         Query nativeQuery = em.createNativeQuery(query, Additional.class);
         nativeQuery.setParameter("docinvoice", prefijo);
         nativeQuery.setParameter("numfactura", numinvoice);
+
+        em.close();
+
         return nativeQuery.getResultList();
     }
 }

@@ -7,6 +7,7 @@
     <![CDATA[
        SELECT
    ROW_NUMBER() OVER(ORDER BY f.codigo_factura) AS rownumber,
+    a.appointment_code,
     f.prefijo,
     f.codigo_factura,
     pd.first_last_name AS PatientFamilyName1,
@@ -111,7 +112,7 @@ GROUP BY
     c.num_contrato,
     c.poliza_soat,
     f.id_headquarter_f,
-    io.internal_order_code
+    a.appointment_code
     ]]>
   </entry>
 
